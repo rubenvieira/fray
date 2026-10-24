@@ -1399,7 +1399,7 @@ function shortcut(e) {
     e.ctrlKey ||
     e.altKey ||
     (e.repeat && !e.key.startsWith(`Arrow`)) ||
-    e.target.closest?.(`input, textarea, select, [contenteditable="true"], dialog`)
+    e.target.closest?.(`input, textarea, select, [contenteditable="true"], dialog[open]`)
   )
     return;
   let t = e.key.toLowerCase();
