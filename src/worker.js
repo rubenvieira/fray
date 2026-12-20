@@ -2658,7 +2658,9 @@ fn fiberShade(N: vec3<f32>, T: vec3<f32>, V: vec3<f32>, Ldir: vec3<f32>, albedo:
   // longitudinal fibre specular (Marschner R lobe approximation): sin(thetaI) + sin(thetaR) = 0
   let TV = dot(T, V);
   // rough cotton fibres: weak, broad longitudinal lobe
-  let beta = 0.35;
+  // Loose fibres scatter over a wider cone than tightly spun filaments.
+  let loft = clamp(fuzz, 0.0, 1.0);
+  let beta = mix(0.23, 0.43, loft);
   let sh = TL + TV;
   let lobe = exp(-(sh * sh) / (2.0 * beta * beta));
   let H = normalize(Ldir + V);
@@ -2671,7 +2673,8 @@ fn fiberShade(N: vec3<f32>, T: vec3<f32>, V: vec3<f32>, Ldir: vec3<f32>, albedo:
   let sin2 = max(1.0 - NH * NH, 0.0078125);
   let D = (2.0 + inv) * pow(sin2, inv * 0.5) / (2.0 * PI);
   let vis = 1.0 / (4.0 * (lam + NV - lam * NV) + 1e-4);
-  let sheenCol = mix(albedo * 2.5, vec3<f32>(0.30, 0.36, 0.50), 0.5);
+  let grazing = pow(1.0 - clamp(NV, 0.0, 1.0), 3.0);
+  let sheenCol = mix(albedo * 2.5, vec3<f32>(0.40), 0.27 + 0.46 * grazing);
   let sheen = sheenCol * fuzz * 0.22 * D * vis * lam;
   return diff + spec + sheen;
 }
